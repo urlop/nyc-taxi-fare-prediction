@@ -1,0 +1,4 @@
+# Normalize line endings so Windows, macOS and Linux users get clean diffs
+* text=auto eol=lf
+*.pdf binary
+*.png binary

@@ -1,0 +1,60 @@
+# NYC Taxi Fare Prediction
+
+Machine learning model that estimates the fare of an NYC yellow taxi trip before it starts, to power an app that shows riders the price in advance. Trained on 2022 NYC TLC yellow taxi trips (no weather data).
+
+## Folder structure
+
+```
+.
+├── data/            # Not in git. raw/ = TLC downloads, processed/ = cleaned data
+├── docker/          # Docker setup (phase F2)
+├── docs/            # Project requirements and documentation
+├── notebooks/       # EDA and experiments (NN_initials_topic.ipynb)
+├── src/             # Python package
+│   ├── data/        #   loading and cleaning
+│   ├── features/    #   feature engineering
+│   └── models/      #   training, evaluation and prediction
+├── tests/           # pytest tests
+├── requirements.txt
+├── GETTING_STARTED.md
+└── CONTRIBUTING.md
+```
+
+## New to the team?
+
+Start with [GETTING_STARTED.md](GETTING_STARTED.md): the first steps checklist (setup, data download and your test commit).
+
+## Setup
+
+Requires **Python 3.10** (the whole team uses the same version, so results and pinned packages match).
+
+```bash
+git clone <repo-url>
+cd nyc-taxi-fare-prediction
+
+# Create the virtual environment with Python 3.10
+# Windows:        py -3.10 -m venv .venv
+# macOS / Linux:  python3.10 -m venv .venv
+
+# Activate it
+# Windows:        .venv\Scripts\activate
+# macOS / Linux:  source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Then download the TLC data into `data/raw/` following [data/README.md](data/README.md).
+
+Check the setup with:
+
+```bash
+pytest
+```
+
+## Contributing
+
+Branch names, commit messages and notebook rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Team
+
+See [TEAM.md](TEAM.md).

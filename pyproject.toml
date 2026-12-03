@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[project]
+name = "nyc-taxi-fare-prediction"
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"

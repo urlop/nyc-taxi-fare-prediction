@@ -1,0 +1,50 @@
+# ---------- Data: never commit data files ----------
+# Everything under data/ is ignored except the folder placeholders,
+# the README files and the small zone lookup table.
+data/**
+!data/**/
+!data/**/.gitkeep
+!data/**/README.md
+!data/raw/taxi_zone_lookup.csv
+
+# Data files anywhere else in the repo
+*.parquet
+*.csv
+*.zip
+!data/raw/taxi_zone_lookup.csv
+
+# Trained models and large artifacts
+# trained models are saved in /models at the repo root
+/models/
+*.pkl
+*.joblib
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+
+# ---------- Secrets ----------
+.env
+.env.*
+
+# ---------- IDE / OS ----------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
