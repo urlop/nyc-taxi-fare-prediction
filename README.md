@@ -8,7 +8,7 @@ Machine learning model that estimates the fare of an NYC yellow taxi trip before
 .
 ├── data/            # Not in git. raw/ = TLC downloads, processed/ = cleaned data
 ├── docker/          # Docker setup (phase F2)
-├── docs/            # Project requirements and documentation
+├── docs/            # Project documentation
 ├── notebooks/       # EDA and experiments (NN_initials_topic.ipynb)
 ├── src/             # Python package
 │   ├── data/        #   loading and cleaning
@@ -29,7 +29,7 @@ Start with [GETTING_STARTED.md](GETTING_STARTED.md): the first steps checklist (
 Requires **Python 3.10** (the whole team uses the same version, so results and pinned packages match).
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/urlop/nyc-taxi-fare-prediction.git
 cd nyc-taxi-fare-prediction
 
 # Create the virtual environment with Python 3.10
