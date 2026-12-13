@@ -6,6 +6,8 @@ data/**
 !data/**/.gitkeep
 !data/**/README.md
 !data/raw/taxi_zone_lookup.csv
+!data/images/
+!data/images/**
 
 # Data files anywhere else in the repo
 *.parquet
