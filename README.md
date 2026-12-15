@@ -1,6 +1,8 @@
 # NYC Taxi Fare Prediction
 
-Machine learning model that estimates the fare of an NYC yellow taxi trip before it starts, to power an app that shows riders the price in advance. Trained on 2022 NYC TLC yellow taxi trips (no weather data).
+Machine learning model that estimates the fare and trip duration of an NYC yellow taxi trip before it starts, to power an app that shows riders the price in advance. Trained on 2022 NYC TLC yellow taxi trips (no weather data).
+
+What the product must do (actors, functional and non-functional requirements): see [docs/requirements.md](docs/requirements.md).
 
 ## Folder structure
 
@@ -8,7 +10,7 @@ Machine learning model that estimates the fare of an NYC yellow taxi trip before
 .
 ├── data/            # Not in git. raw/ = TLC downloads, processed/ = cleaned data
 ├── docker/          # Docker setup (phase F2)
-├── docs/            # Project documentation
+├── docs/            # Project documentation (requirements.md = product requirements)
 ├── notebooks/       # EDA and experiments (NN_initials_topic.ipynb)
 ├── src/             # Python package
 │   ├── data/        #   loading and cleaning
