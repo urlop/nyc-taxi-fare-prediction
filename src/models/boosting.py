@@ -10,16 +10,19 @@ from lightgbm import LGBMRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from xgboost import XGBRegressor
 
+from src.features.geographic import GEO_FEATURES
+
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "models" / "boosting"
+OUTPUT = ROOT / "models" / "boosting" / "v2"
 ZONES = ["pulocationid", "dolocationid"]
-FEATURES = ["hour", "weekday", *ZONES]
+FEATURES = ["hour", "weekday", *ZONES, *GEO_FEATURES]
 SEED = 42
 
 
 def load_split(name):
     columns = [*ZONES, "tpep_pickup_datetime", "tpep_dropoff_datetime", "ratecodeid", "fare_amount"]
-    df = pd.read_parquet(ROOT / "data" / "processed" / f"{name}.parquet", columns=columns)
+    df = pd.read_parquet(ROOT / "data/processed/v2" / f"{name}.parquet",
+                         columns=columns + GEO_FEATURES)
     pickup = df.tpep_pickup_datetime
     df["hour"] = pickup.dt.hour
     df["weekday"] = pickup.dt.dayofweek
