@@ -1,0 +1,85 @@
+"""Tune and train the May 2022 fare and duration models."""
+
+import json
+from itertools import product
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from lightgbm import LGBMRegressor
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error
+from xgboost import XGBRegressor
+
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "models" / "boosting"
+ZONES = ["pulocationid", "dolocationid"]
+FEATURES = ["hour", "weekday", *ZONES]
+SEED = 42
+
+
+def load_split(name):
+    columns = [*ZONES, "tpep_pickup_datetime", "tpep_dropoff_datetime", "ratecodeid", "fare_amount"]
+    df = pd.read_parquet(ROOT / "data" / "processed" / f"{name}.parquet", columns=columns)
+    pickup = df.tpep_pickup_datetime
+    df["hour"] = pickup.dt.hour
+    df["weekday"] = pickup.dt.dayofweek
+    df["duration_min"] = (df.tpep_dropoff_datetime - pickup).dt.total_seconds() / 60
+    for zone in ZONES:
+        df[zone] = pd.Categorical(df[zone], categories=range(1, 264))
+    return df
+
+
+def make_model(name, params):
+    options = dict(**params, learning_rate=0.1, random_state=SEED, n_jobs=6)
+    if name == "xgboost":
+        return XGBRegressor(**options, tree_method="hist", enable_categorical=True)
+    return LGBMRegressor(**options, verbosity=-1)
+
+
+def scores(model, rows, target):
+    pred = model.predict(rows[FEATURES])
+    return dict(mae=mean_absolute_error(rows[target], pred),
+                rmse=root_mean_squared_error(rows[target], pred))
+
+
+def tune(name, target, sample, validation):
+    size = "max_depth" if name == "xgboost" else "num_leaves"
+    sizes = [6, 9] if name == "xgboost" else [31, 63]
+    trials = []
+    for value, trees in product(sizes, [100, 200]):
+        params = {size: value, "n_estimators": trees}
+        model = make_model(name, params).fit(sample[FEATURES], sample[target])
+        trials.append(dict(params=params, **scores(model, validation, target)))
+    return sorted(trials, key=lambda row: row["mae"])
+
+
+def main():
+    train, test = load_split("train"), load_split("test")
+    if train.tpep_pickup_datetime.max() >= test.tpep_pickup_datetime.min():
+        raise ValueError("Train and test pickup dates overlap")
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for target in ["fare_amount", "duration_min"]:
+        fit, holdout = train, test
+        if target == "fare_amount":
+            fit = train[train.ratecodeid == 1]
+            holdout = test[test.ratecodeid == 1]
+        cutoff = pd.Timestamp("2022-05-20")
+        sample = fit[fit.tpep_dropoff_datetime < cutoff].sample(120_000, random_state=SEED)
+        validation = fit[fit.tpep_pickup_datetime >= cutoff].sample(40_000, random_state=SEED)
+        for name in ["xgboost", "lightgbm"]:
+            key = f"{name}_{target}"
+            trials = tune(name, target, sample, validation)
+            best = trials[0]["params"]
+            print(key, best, flush=True)
+            model = make_model(name, best).fit(fit[FEATURES], fit[target])
+            joblib.dump(model, OUTPUT / f"{key}.joblib")
+            metrics = scores(model, holdout, target)
+            results[key] = dict(train_rows=len(fit), test_rows=len(holdout),
+                                validation=trials, test=metrics)
+            print(key, metrics, flush=True)
+    (OUTPUT / "metrics.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

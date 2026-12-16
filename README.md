@@ -51,6 +51,10 @@ Check the setup with:
 pytest
 ```
 
+## Models
+
+[Train XGBoost and LightGBM and review the May 2022 results](docs/boosting.md).
+
 ## Contributing
 
 Branch names, commit messages and notebook rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
