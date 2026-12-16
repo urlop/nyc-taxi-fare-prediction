@@ -51,6 +51,12 @@ Check the setup with:
 pytest
 ```
 
+## Data preparation decisions
+
+- [Pre-trip inputs and prediction targets](docs/targets_and_inputs.md) (pending Isaac and Ruby's approval).
+- [Zone centroids and haversine distances](docs/zone_distances.md).
+- [Train and test splits with geographic inputs](docs/data_card.md).
+
 ## Models
 
 [Train XGBoost and LightGBM and review the May 2022 results](docs/boosting.md).
