@@ -1,4 +1,4 @@
-"""Partición temporal de los viajes de mayo de 2022."""
+"""Split May 2022 trips by pickup time."""
 
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def main():
         rows = pickup.between(start, end, inclusive="left")
         subset, _ = clean(trips.loc[rows], "2022-05")
         if subset.empty:
-            raise ValueError(f"Partición vacía: {name}")
+            raise ValueError(f"Empty split: {name}")
         subset.to_parquet(output / f"{name}.parquet", index=False)
         dates = subset["tpep_pickup_datetime"]
         print(name, len(subset), dates.min(), dates.max())
