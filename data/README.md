@@ -40,7 +40,7 @@ Each month is about 50 to 60 MB. The EDA notebook only needs May (`yellow_tripda
 ## Reference files
 
 Zone centroids and the 263 × 263 haversine table can be generated locally with
-`python -m src.data.zone_distances` after installing `requirements-geo.txt`.
+`python -m src.data.zone_distances` after installing `requirements.txt`.
 See [method, output schema and validation](../docs/zone_distances.md).
 
 - `raw/taxi_zone_lookup.csv`: maps `PULocationID` / `DOLocationID` to borough and zone name. It is small, so it is the only data file committed.

@@ -10,7 +10,7 @@ No se usan viajes ni targets para calcular estas distancias.
 Desde la raíz, con el entorno Python 3.10 del proyecto activado:
 
 ```bash
-python -m pip install -r requirements.txt -r requirements-geo.txt
+python -m pip install -r requirements.txt
 python -m src.data.zone_distances
 python -m pytest
 ```
@@ -23,8 +23,7 @@ El script descarga `data/raw/taxi_zones.zip` si falta y genera:
 | `data/processed/zone_distances.csv` | `pulocationid`, `dolocationid`, `haversine_km` (kilómetros) |
 
 Los datos quedan locales e ignorados por Git, según las reglas del proyecto;
-se versionan el generador y su documentación. Los tests geográficos se omiten
-si no se instaló la dependencia opcional `requirements-geo.txt`.
+se versionan el generador y su documentación.
 
 ## Método y límites
 
@@ -66,7 +65,7 @@ SHA256 del ZIP utilizado:
 El script imprime este hash para detectar cambios de la fuente al regenerar.
 
 Validación repetida con **Python 3.10.22**, las versiones fijadas de
-`requirements.txt` y GeoPandas 1.1.1 de `requirements-geo.txt`:
+`requirements.txt`, incluido GeoPandas 1.1.1:
 
 - `pytest -q`: **4 passed**, sin pruebas omitidas.
 - Generación y recarga de ambos CSV: 263 centroides y 69.169 pares; la tabla

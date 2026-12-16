@@ -1,8 +1,6 @@
 import numpy as np
 import pytest
 
-pytest.importorskip("geopandas", reason="Install requirements-geo.txt for geographic tests")
-
 from src.data.zone_distances import haversine_km
 
 
