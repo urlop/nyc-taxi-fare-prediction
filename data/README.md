@@ -37,6 +37,9 @@ done
 
 Each month is about 50 to 60 MB. The EDA notebook only needs May (`yellow_tripdata_2022-05.parquet`) and downloads it by itself if it is missing.
 
+Run `python -m src.data.split` with the May file to generate the clean train/test
+Parquet files. See the [data card](../docs/data_card.md) for dates and sizes.
+
 ## Reference files
 
 - `raw/taxi_zone_lookup.csv`: maps `PULocationID` / `DOLocationID` to borough and zone name. It is small, so it is the only data file committed.
