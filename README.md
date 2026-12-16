@@ -51,6 +51,11 @@ Check the setup with:
 pytest
 ```
 
+## Data preparation decisions
+
+- [Pre-trip inputs and prediction targets](docs/targets_and_inputs.md) (pending Isaac and Ruby's approval).
+- [Zone centroids and haversine distances](docs/zone_distances.md).
+
 ## Contributing
 
 Branch names, commit messages and notebook rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
