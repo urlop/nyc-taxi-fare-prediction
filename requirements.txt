@@ -10,6 +10,7 @@ geopandas==1.1.1
 scikit-learn==1.7.2
 xgboost==3.2.0
 lightgbm==4.7.0
+tensorflow==2.22.0
 
 # Visualization
 matplotlib==3.10.9
