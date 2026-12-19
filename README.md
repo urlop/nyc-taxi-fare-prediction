@@ -8,12 +8,14 @@ What the product must do (actors, functional and non-functional requirements): s
 
 ```
 .
+├── app/             # Streamlit demo (streamlit_app.py) and its route reference table
 ├── data/            # Not in git. raw/ = TLC downloads, processed/ = cleaned data
 ├── docker/          # Docker setup (phase F2)
 ├── docs/            # Project documentation (requirements.md = product requirements)
 ├── notebooks/       # EDA and experiments (NN_initials_topic.ipynb)
 ├── src/             # Python package
 │   ├── data/        #   loading and cleaning
+│   ├── demo/        #   estimates and reference prices shared by the demo notebook and the app
 │   ├── features/    #   feature engineering
 │   └── models/      #   training, evaluation and prediction
 ├── tests/           # pytest tests
@@ -52,6 +54,16 @@ Check the setup with:
 ```bash
 pytest
 ```
+
+## Demo
+
+An app that estimates the fare and duration of a trip (pickup zone, drop-off zone, date and time) with any of the saved models and shows what real trips on the same route cost. The trips used as examples are in [docs/demo_cases.md](docs/demo_cases.md).
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+It needs the zone tables in `data/processed/` (`python -m src.data.zone_distances`) and the saved models in `models/`. The reference table `app/route_reference.parquet` is in Git; rebuild it with `python -m src.demo.route_reference` after the splits in `data/processed/v2/` change. The same estimates are in the notebook `notebooks/demo_v1.ipynb`.
 
 ## Data preparation decisions
 

@@ -11,6 +11,7 @@ data/**
 
 # Data files anywhere else in the repo
 *.parquet
+!app/route_reference.parquet
 *.csv
 *.zip
 !data/raw/taxi_zone_lookup.csv
@@ -20,7 +21,7 @@ data/**
 /models/*
 *.pkl
 *.joblib
-# ... except the final linear, base tree and tuned tree models (4 MB at most each) and their metadata, used by predict.py and the demo notebook
+# ... except the final linear, tree and boosting models (7 MB at most each) and their metadata, used by predict.py and the demo notebook
 !/models/linear/
 /models/linear/*
 !/models/linear/linear_9_inputs_*.joblib
@@ -30,6 +31,12 @@ data/**
 !/models/tree/tree_9_inputs_*.joblib
 !/models/tree/tree_tuned_*.joblib
 !/models/tree/metadata.json
+!/models/boosting/
+/models/boosting/*
+!/models/boosting/v2/
+/models/boosting/v2/*
+!/models/boosting/v2/*.joblib
+!/models/boosting/v2/metrics.json
 
 # ---------- Python ----------
 __pycache__/
