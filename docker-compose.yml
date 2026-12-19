@@ -1,0 +1,50 @@
+services:
+  jupyter:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: nyc-taxi-base:latest
+    container_name: nyc-taxi-jupyter
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./tests:/app/tests
+      - ./docs:/app/docs
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - nyc-taxi-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888/api/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  train:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: nyc-taxi-base:latest
+    profiles:
+      - train
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./tests:/app/tests
+      - ./docs:/app/docs
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - nyc-taxi-net
+    command: ["pytest", "-q"]
+
+networks:
+  nyc-taxi-net:
+    driver: bridge
