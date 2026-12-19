@@ -75,34 +75,36 @@ def prepare_trip_metrics(
     standard_rate_only: bool = False,
 ) -> pd.DataFrame:
     """Clean and enrich raw TLC trips for zone-level fare and duration visualizations."""
-    trips = df.copy()
-    trips.columns = [c.lower() for c in trips.columns]
+    raw = df.rename(columns={c: c.lower() for c in df.columns}, copy=False)
 
-    pickup = pd.to_datetime(trips["tpep_pickup_datetime"], errors="coerce")
-    dropoff = pd.to_datetime(trips["tpep_dropoff_datetime"], errors="coerce")
-    trips["tpep_pickup_datetime"] = pickup
-    trips["tpep_dropoff_datetime"] = dropoff
-    trips["duration_min"] = (dropoff - pickup).dt.total_seconds() / 60.0
+    pickup = pd.to_datetime(raw["tpep_pickup_datetime"], errors="coerce")
+    dropoff = pd.to_datetime(raw["tpep_dropoff_datetime"], errors="coerce")
+    duration_min = (dropoff - pickup).dt.total_seconds() / 60.0
 
     mask = (
         pickup.notna()
         & dropoff.notna()
-        & trips["pulocationid"].between(1, 263)
-        & trips["dolocationid"].between(1, 263)
-        & trips["fare_amount"].gt(0)
-        & trips["fare_amount"].le(500)
-        & trips["duration_min"].gt(0)
-        & trips["duration_min"].le(180)
-        & trips["total_amount"].gt(0)
+        & raw["pulocationid"].between(1, 263)
+        & raw["dolocationid"].between(1, 263)
+        & raw["fare_amount"].gt(0)
+        & raw["fare_amount"].le(500)
+        & duration_min.gt(0)
+        & duration_min.le(180)
+        & raw["total_amount"].gt(0)
     )
     if month is not None:
-        mask &= pickup.dt.strftime("%Y-%m").eq(month)
+        year_str, mon_str = month.split("-", 1)
+        mask &= pickup.dt.year.eq(int(year_str)) & pickup.dt.month.eq(int(mon_str))
     if standard_rate_only:
-        mask &= trips["ratecodeid"].eq(1)
+        mask &= raw["ratecodeid"].eq(1)
 
-    trips = trips.loc[mask].copy()
-    trips["pickup_hour"] = trips["tpep_pickup_datetime"].dt.hour.astype(int)
-    trips["is_weekend"] = trips["tpep_pickup_datetime"].dt.dayofweek >= 5
+    trips = raw.loc[mask].copy()
+    filtered_pickup = pickup.loc[mask]
+    trips["tpep_pickup_datetime"] = filtered_pickup
+    trips["tpep_dropoff_datetime"] = dropoff.loc[mask]
+    trips["duration_min"] = duration_min.loc[mask]
+    trips["pickup_hour"] = filtered_pickup.dt.hour.astype(int)
+    trips["is_weekend"] = filtered_pickup.dt.dayofweek >= 5
     return trips
 
 
@@ -297,6 +299,16 @@ def plot_borough_fare_duration(trips: pd.DataFrame, lookup_df: pd.DataFrame):
     height = 0.36
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), dpi=130, sharey=True)
     fig.patch.set_facecolor("white")
+
+    if summary.empty:
+        for ax, title in zip(axes, ("Fare by Pickup Borough", "Duration by Pickup Borough")):
+            ax.set_title(title, fontsize=12, fontweight="bold", color=NAVY)
+            ax.text(0.5, 0.5, "No valid borough trips", transform=ax.transAxes, ha="center", va="center", color="#64748B")
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+        fig.suptitle("Fare and Duration by Pickup Borough", fontsize=13.5, fontweight="bold")
+        fig.tight_layout(rect=[0, 0, 1, 0.93])
+        return fig, axes
 
     # Fare panel
     axes[0].barh(y + height / 2, summary["mean_fare"], height, color=NAVY, label="Mean")
