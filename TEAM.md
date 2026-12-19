@@ -4,3 +4,4 @@ Each member adds their own line through a pull request (this is the setup test c
 
 | Name | GitHub user | Initials |
 |---|---|---|
+| Lucas Martinez | @LucasMartinez24 | lm |
