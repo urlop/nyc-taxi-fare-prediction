@@ -1,0 +1,60 @@
+"""Linear regression baseline for the May 2022 fare and duration (with the two reference baselines)."""
+
+import json
+
+import joblib
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder
+
+from src.models.baseline_data import (BASE_FEATURES, INPUT_SETS, ROOT, TARGETS, ZONES, errors, load_data,
+                                      select_rows)
+
+OUTPUT = ROOT / "models" / "linear"
+
+
+def linear_model(features):
+    """One-hot encode the labels (hour, weekday, zones); the geographic inputs are real numbers and pass through."""
+    onehot = [f for f in features if f in BASE_FEATURES]
+    encode = ColumnTransformer([("onehot", OneHotEncoder(handle_unknown="ignore"), onehot)], remainder="passthrough")
+    return make_pipeline(encode, LinearRegression())
+
+
+def naive_median(train, test, target):
+    """Always predict the median training value."""
+    return np.full(len(test), train[target].median())
+
+
+def route_median(train, test, target):
+    """Predict the median training value of each pickup and drop-off pair (unseen routes get the overall median)."""
+    by_route = train.groupby(ZONES)[target].median().rename("route_median")
+    pred = test[ZONES].join(by_route, on=ZONES).route_median
+    return pred.fillna(train[target].median()).to_numpy()
+
+
+def main():
+    train, test = load_data()
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for target in TARGETS:
+        fit, holdout = select_rows(train, target), select_rows(test, target)
+        y = holdout[target]
+        results[f"naive_median_{target}"] = dict(train_rows=len(fit), test_rows=len(holdout),
+                                                 test=errors(y, naive_median(fit, holdout, target)))
+        results[f"route_median_{target}"] = dict(train_rows=len(fit), test_rows=len(holdout),
+                                                 test=errors(y, route_median(fit, holdout, target)))
+        for label, features in INPUT_SETS.items():
+            key = f"linear_{label.split()[0]}_inputs_{target}"
+            model = linear_model(features).fit(fit[features], fit[target])
+            pred = model.predict(holdout[features])
+            joblib.dump(model, OUTPUT / f"{key}.joblib")
+            results[key] = dict(train_rows=len(fit), test_rows=len(holdout), test=errors(y, pred),
+                                negative_predictions=int((pred < 0).sum()))
+            print(key, results[key]["test"], flush=True)
+    (OUTPUT / "metrics.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
