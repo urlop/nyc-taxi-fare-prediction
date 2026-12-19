@@ -5,6 +5,7 @@ from itertools import product
 
 import joblib
 import pandas as pd
+import sklearn
 from sklearn.tree import DecisionTreeRegressor
 
 from src.models.baseline_data import (FEATURES, INPUT_SETS, ROOT, SEED, TARGETS, errors, fit_validation_windows,
@@ -12,6 +13,8 @@ from src.models.baseline_data import (FEATURES, INPUT_SETS, ROOT, SEED, TARGETS,
 
 OUTPUT = ROOT / "models" / "tree"
 MAX_DEPTH = 10  # the untuned reference
+VERSION = "v1"
+FINAL_INPUTS = "9 inputs"  # the base tree saved with metadata (the tuned tree is saved too): same features as the boosting models
 DEPTHS = [10, 12, 14, 16, 20]
 MIN_SAMPLES_LEAF = [1, 10, 50]
 FIT_SAMPLE, VALIDATION_SAMPLE = 600_000, 150_000
@@ -24,6 +27,16 @@ def tree_model(**params):
 
 def scores(model, rows, features, target):
     return errors(rows[target], model.predict(rows[features]))
+
+
+def describe(key, target, features, model, fit, holdout, test_metrics):
+    """Version, training period, features, hyperparameters and test metrics of a saved model (NFR-28)."""
+    period = lambda rows: [str(rows.tpep_pickup_datetime.min()), str(rows.tpep_pickup_datetime.max())]
+    return dict(version=VERSION, file=f"{key}.joblib", target=target, features=features,
+                encoding="none: the zone IDs are plain numbers",
+                hyperparameters=model.get_params(), sklearn_version=sklearn.__version__,
+                train_period=period(fit), train_rows=len(fit), test_period=period(holdout), test_rows=len(holdout),
+                test_metrics=test_metrics)
 
 
 def tune(target, fit):
@@ -43,7 +56,7 @@ def tune(target, fit):
 def main():
     train, test = load_data()
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    results = {}
+    results, metadata = {}, {}
     for target in TARGETS:
         fit, holdout = select_rows(train, target), select_rows(test, target)
         rows = dict(train_rows=len(fit), test_rows=len(holdout))
@@ -55,6 +68,8 @@ def main():
             results[key] = dict(rows, leaves=int(model.get_n_leaves()), train=scores(model, fit, features, target),
                                 test=scores(model, holdout, features, target))
             print(key, results[key]["test"], flush=True)
+            if label == FINAL_INPUTS:
+                metadata[key] = describe(key, target, features, model, fit, holdout, results[key]["test"])
 
         key = f"tree_tuned_{target}"  # tuned tree, refitted on all training trips
         trials = tune(target, fit)
@@ -64,7 +79,10 @@ def main():
         results[key] = dict(rows, params=best, leaves=int(model.get_n_leaves()), validation=trials,
                             train=scores(model, fit, FEATURES, target), test=scores(model, holdout, FEATURES, target))
         print(key, best, results[key]["test"], flush=True)
+        metadata[key] = describe(key, target, FEATURES, model, fit, holdout, results[key]["test"])
+        metadata[key]["tuned_on"] = "validation window: fit on trips that ended before May 20, validate on pickups May 20 to 24"
     (OUTPUT / "metrics.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    (OUTPUT / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
