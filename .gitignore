@@ -17,9 +17,19 @@ data/**
 
 # Trained models and large artifacts
 # trained models are saved in /models at the repo root
-/models/
+/models/*
 *.pkl
 *.joblib
+# ... except the final linear, base tree and tuned tree models (4 MB at most each) and their metadata, used by predict.py and the demo notebook
+!/models/linear/
+/models/linear/*
+!/models/linear/linear_9_inputs_*.joblib
+!/models/linear/metadata.json
+!/models/tree/
+/models/tree/*
+!/models/tree/tree_9_inputs_*.joblib
+!/models/tree/tree_tuned_*.joblib
+!/models/tree/metadata.json
 
 # ---------- Python ----------
 __pycache__/
