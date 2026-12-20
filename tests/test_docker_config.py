@@ -4,11 +4,14 @@ from pathlib import Path
 import shutil
 import subprocess
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+IN_CONTAINER = Path("/.dockerenv").exists()
 
 
+@pytest.mark.skipif(IN_CONTAINER, reason="Host Docker build files are not mounted inside the container")
 def test_dockerfile_pinned_python_and_requirements():
     dockerfile = (REPO_ROOT / "docker/Dockerfile").read_text(encoding="utf-8")
     assert "FROM python:3.10-slim" in dockerfile
@@ -18,6 +21,7 @@ def test_dockerfile_pinned_python_and_requirements():
     assert "EXPOSE 8888" in dockerfile
 
 
+@pytest.mark.skipif(IN_CONTAINER, reason="Host Docker build files are not mounted inside the container")
 def test_dockerignore_excludes_data_and_secrets():
     ignore_lines = {
         line.strip()
@@ -28,6 +32,7 @@ def test_dockerignore_excludes_data_and_secrets():
         assert required in ignore_lines, f"Missing '{required}' in .dockerignore"
 
 
+@pytest.mark.skipif(IN_CONTAINER, reason="Host Docker build files are not mounted inside the container")
 def test_docker_compose_yaml_services_and_volumes():
     compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
     services = compose["services"]
@@ -46,6 +51,7 @@ def test_docker_compose_yaml_services_and_volumes():
     assert compose["networks"]["nyc-taxi-net"]["driver"] == "bridge"
 
 
+@pytest.mark.skipif(IN_CONTAINER, reason="Host Docker build files are not mounted inside the container")
 def test_docker_readme_documents_commands():
     readme = (REPO_ROOT / "docker/README.md").read_text(encoding="utf-8")
     for cmd in ("docker compose build", "docker compose up jupyter", "docker compose run --rm train"):
