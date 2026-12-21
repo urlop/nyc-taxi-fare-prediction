@@ -61,6 +61,8 @@ pytest
 
 ## Models
 
+[Compare train and test scores](docs/model_comparison.md) · [Run the local route demo](docs/local_map.md)
+
 [Train XGBoost and LightGBM and review the May 2022 results](docs/boosting.md).
 
 ## Contributing
