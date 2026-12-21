@@ -45,3 +45,21 @@ See [method, output schema and validation](../docs/zone_distances.md).
 
 - `raw/taxi_zone_lookup.csv`: maps `PULocationID` / `DOLocationID` to borough and zone name. It is small, so it is the only data file committed.
 - Column meanings: [Yellow trips data dictionary (PDF)](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf).
+
+## Database (SQLite)
+
+The cleaned trips are also loaded into a SQLite database, `processed/nyc_taxi.db` (not committed). From the repo root:
+
+```bash
+python -m src.data.clean data/raw/yellow_tripdata_2022-05.parquet   # 1. cleaned parquet in data/processed/
+python -m src.data.load_db                                          # 2. builds the database from scratch
+python -m src.data.load_db --queries-only                           # run the test queries again
+```
+
+| Table | Content |
+|---|---|
+| `trips` | One row per cleaned trip, same columns as the cleaned parquet plus `source_month` |
+| `zones` | `taxi_zone_lookup.csv` (`location_id`, `borough`, `zone`, `service_zone`) |
+| `loads` | One row per loaded file, with its row count |
+
+The schema is in `src/data/schema.sql` and the test queries in `src/data/queries.sql`. Each run rebuilds the whole database and checks that every file's row count matches its parquet. For May 2022 it takes about 1.5 minutes and 665 MB.
