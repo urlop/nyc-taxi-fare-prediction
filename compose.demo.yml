@@ -1,0 +1,50 @@
+name: nyc-taxi-local
+services:
+  app:
+    build:
+      context: docker
+      dockerfile: demo.Dockerfile
+    ports:
+      - "127.0.0.1:8502:8501"
+    depends_on:
+      - osrm
+    volumes:
+      - ./app:/demo/app:ro
+      - ./src:/demo/src:ro
+      - ./data/raw:/demo/data/raw:ro
+      - ./data/processed:/demo/data/processed:ro
+      - ./models:/demo/models:ro
+      - search:/cache
+    restart: unless-stopped
+  prepare:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    volumes:
+      - ./data/raw/NewYork.osm.pbf:/input.osm.pbf:ro
+      - roads:/roads
+    command:
+      - sh
+      - -ec
+      - |
+        cd /roads
+        if [ ! -f distance-ready ] || ! cmp -s /input.osm.pbf nyc.osm.pbf; then
+          rm -f distance-ready
+          cp /input.osm.pbf nyc.osm.pbf
+          sed "s/weight_name  * = 'routability'/weight_name = 'distance'/" /opt/car.lua > /opt/shortest.lua
+          grep -q "^ *weight_name = 'distance'" /opt/shortest.lua
+          osrm-extract -t 4 -p /opt/shortest.lua nyc.osm.pbf
+          osrm-partition -t 4 nyc.osrm
+          osrm-customize -t 4 nyc.osrm
+          touch distance-ready
+        fi
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    volumes:
+      - roads:/roads:ro
+    command: osrm-routed --algorithm mld -t 4 /roads/nyc.osrm
+    restart: unless-stopped
+volumes:
+  roads:
+  search:

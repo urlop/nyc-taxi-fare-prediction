@@ -1,5 +1,36 @@
 # M3 · XGBoost and LightGBM
 
+## V3 distance experiment
+
+Run `python -m src.models.boosting --measured` on the V2 splits. Models and
+`metrics.json` go to `models/boosting/v3_measured/`. The default command still runs V2.
+V3 keeps hour, weekday and both zone IDs, replacing all geographic features
+with metered miles converted to km. Tuning and testing use the observed distance.
+These scores measure a post-trip scenario. They cannot establish pre-trip accuracy.
+
+| Model | Target | Test MAE | Test RMSE | Same-zone MAE |
+|---|---|---:|---:|---:|
+| LightGBM | USD | 1.2611 | 1.8824 | 0.8793 |
+| XGBoost | USD | 1.2755 | 1.9196 | 0.8886 |
+| LightGBM | Minutes | 3.2737 | 5.1205 | 1.9138 |
+| XGBoost | Minutes | 3.3050 | 5.1670 | 1.9377 |
+
+For a standard-rate example, use the TLC shapefile from `python -m src.data.zone_distances`
+and an OSRM driving server with NYC coverage. Enter longitude before latitude
+and use NYC local time. The script finds the TLC polygons and converts the first
+route's length from meters to km. JFK and Newark are excluded from this example.
+
+```bash
+python -m src.models.route_estimate --origin -73.98513 40.7580 --destination -73.98455 40.7611 --pickup 2022-05-26T17:00 --server http://localhost:5000
+```
+
+To validate this substitution, compare V2 and V3 on the same trips with requested
+endpoints, pre-trip route estimates and recorded outcomes. The May files lack
+exact endpoints. Scaling test distances by 1.2 raised LightGBM MAE to $2.46
+and 4.46 minutes. This is a sensitivity check, not measured OSRM error.
+
+## V2 training
+
 With Python 3.10 and `requirements.txt` installed, generate the
 [May 2022 splits with geographic inputs](data_card.md#v2--geographic-inputs)
 or extract the shared ZIP into `data/processed/`. Run from the repository root.

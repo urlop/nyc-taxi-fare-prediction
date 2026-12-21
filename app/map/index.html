@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><i></i>NYC Taxi</div><span class="subtitle">Estimador de viajes</span><b class="engine">LightGBM</b></header>
+<main>
+<section>
+<h1>Planifica tu viaje</h1>
+<p>Busca una dirección o marca dos puntos en el mapa.</p>
+<div id="locations">
+<div class="field"><button class="letter" id="a" title="Marcar origen">A</button><input id="origin" aria-label="Origen" placeholder="Dirección de origen" autocomplete="off"></div>
+<div class="field"><button class="letter end" id="b" title="Marcar destino">B</button><input id="destination" aria-label="Destino" placeholder="Dirección de destino" autocomplete="off"></div>
+<button id="swap" title="Intercambiar origen y destino" aria-label="Intercambiar origen y destino">⇅</button>
+<div id="places" hidden></div>
+</div>
+<div id="terminals"></div>
+<div class="row"><label>Fecha en Nueva York<input type="date" id="day" value="2022-05-26"></label><label>Hora local<input type="time" id="clock" value="17:30"></label></div>
+<p>Se usan el día de la semana y la hora, sin minutos ni festivos.</p>
+<div class="row controls"><button id="go">Calcular viaje →</button></div>
+<div id="status" role="status"></div>
+<div id="result" hidden>
+<div class="top"><h2 id="title">Estimación</h2><strong id="km"></strong></div>
+<div class="estimate" id="v2"><div><b>V2 · Zonas</b><small id="direct">Centroides</small></div><strong></strong><span></span></div>
+<div class="estimate" id="v3"><div><b>V3 · Ruta</b><small>Experimental</small></div><strong></strong><span></span></div>
+<p id="note"></p>
+</div>
+<footer>Precios de mayo de 2022 en USD. Sin propinas, peajes ni recargos. V3 usa la distancia vial estimada, sin tráfico en vivo.</footer>
+</section>
+<article><div id="map"></div>
+<div class="tools"><label><input id="zones" type="checkbox" checked> Zonas TLC</label><button id="fit">Ver ruta</button><button id="clear">Limpiar</button></div>
+<div id="hint"></div></article>
+</main><script src="leaflet.js"></script><script src="map.js"></script></body></html>
