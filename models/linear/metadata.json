@@ -1,0 +1,80 @@
+{
+  "linear_9_inputs_fare_amount": {
+    "version": "v1",
+    "file": "linear_9_inputs_fare_amount.joblib",
+    "target": "fare_amount",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "one-hot: hour, weekday, pulocationid, dolocationid; the geographic inputs pass through",
+    "hyperparameters": {
+      "copy_X": true,
+      "fit_intercept": true,
+      "n_jobs": null,
+      "positive": false,
+      "tol": 1e-06
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2600799,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 672371,
+    "test_metrics": {
+      "mae": 2.2823726172331527,
+      "rmse": 3.3445219980084424
+    }
+  },
+  "linear_9_inputs_duration_min": {
+    "version": "v1",
+    "file": "linear_9_inputs_duration_min.joblib",
+    "target": "duration_min",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "one-hot: hour, weekday, pulocationid, dolocationid; the geographic inputs pass through",
+    "hyperparameters": {
+      "copy_X": true,
+      "fit_intercept": true,
+      "n_jobs": null,
+      "positive": false,
+      "tol": 1e-06
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2715746,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 705311,
+    "test_metrics": {
+      "mae": 4.827954592423628,
+      "rmse": 7.014153064714546
+    }
+  }
+}

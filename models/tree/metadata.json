@@ -1,0 +1,188 @@
+{
+  "tree_9_inputs_fare_amount": {
+    "version": "v1",
+    "file": "tree_9_inputs_fare_amount.joblib",
+    "target": "fare_amount",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "none: the zone IDs are plain numbers",
+    "hyperparameters": {
+      "ccp_alpha": 0.0,
+      "criterion": "squared_error",
+      "max_depth": 10,
+      "max_features": null,
+      "max_leaf_nodes": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "random_state": 42,
+      "splitter": "best"
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2600799,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 672371,
+    "test_metrics": {
+      "mae": 2.172970818779588,
+      "rmse": 3.1788649507066813
+    }
+  },
+  "tree_tuned_fare_amount": {
+    "version": "v1",
+    "file": "tree_tuned_fare_amount.joblib",
+    "target": "fare_amount",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "none: the zone IDs are plain numbers",
+    "hyperparameters": {
+      "ccp_alpha": 0.0,
+      "criterion": "squared_error",
+      "max_depth": 20,
+      "max_features": null,
+      "max_leaf_nodes": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 50,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "random_state": 42,
+      "splitter": "best"
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2600799,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 672371,
+    "test_metrics": {
+      "mae": 1.9954677221915165,
+      "rmse": 2.9685826851713792
+    },
+    "tuned_on": "validation window: fit on trips that ended before May 20, validate on pickups May 20 to 24"
+  },
+  "tree_9_inputs_duration_min": {
+    "version": "v1",
+    "file": "tree_9_inputs_duration_min.joblib",
+    "target": "duration_min",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "none: the zone IDs are plain numbers",
+    "hyperparameters": {
+      "ccp_alpha": 0.0,
+      "criterion": "squared_error",
+      "max_depth": 10,
+      "max_features": null,
+      "max_leaf_nodes": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "random_state": 42,
+      "splitter": "best"
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2715746,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 705311,
+    "test_metrics": {
+      "mae": 4.322831389273821,
+      "rmse": 6.403499267350857
+    }
+  },
+  "tree_tuned_duration_min": {
+    "version": "v1",
+    "file": "tree_tuned_duration_min.joblib",
+    "target": "duration_min",
+    "features": [
+      "hour",
+      "weekday",
+      "pulocationid",
+      "dolocationid",
+      "pickup_latitude",
+      "pickup_longitude",
+      "dropoff_latitude",
+      "dropoff_longitude",
+      "haversine_km"
+    ],
+    "encoding": "none: the zone IDs are plain numbers",
+    "hyperparameters": {
+      "ccp_alpha": 0.0,
+      "criterion": "squared_error",
+      "max_depth": 20,
+      "max_features": null,
+      "max_leaf_nodes": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 50,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "random_state": 42,
+      "splitter": "best"
+    },
+    "sklearn_version": "1.7.2",
+    "train_period": [
+      "2022-05-01 00:00:00",
+      "2022-05-24 23:59:59"
+    ],
+    "train_rows": 2715746,
+    "test_period": [
+      "2022-05-25 00:00:00",
+      "2022-05-31 23:59:59"
+    ],
+    "test_rows": 705311,
+    "test_metrics": {
+      "mae": 3.967790398423655,
+      "rmse": 5.964236252442597
+    },
+    "tuned_on": "validation window: fit on trips that ended before May 20, validate on pickups May 20 to 24"
+  }
+}
