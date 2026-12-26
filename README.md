@@ -65,6 +65,17 @@ streamlit run app/streamlit_app.py
 
 It needs the zone tables in `data/processed/` (`python -m src.data.zone_distances`) and the saved models in `models/`. The reference table `app/route_reference.parquet` is in Git; rebuild it with `python -m src.demo.route_reference` after the splits in `data/processed/v2/` change. The same estimates are in the notebook `notebooks/demo_v1.ipynb`.
 
+### Final demo notebook
+
+`notebooks/demo_v2.ipynb` uses the final model (LightGBM V2) on the eight test cases, compares each estimate with the price of real trips and shows them on maps of New York City. Run it from end to end in Docker, from the repository root:
+
+```bash
+docker compose build
+docker compose run --rm jupyter sh -c "python -m src.data.zone_distances && jupyter nbconvert --to notebook --execute notebooks/demo_v2.ipynb --output-dir data/processed/demo_v2 --ExecutePreprocessor.timeout=600"
+```
+
+The executed copy is written to `data/processed/demo_v2/` (not in Git). The first run needs internet to download the TLC zone shapefile and the May 2022 trips.
+
 ## Data preparation decisions
 
 - [Pre-trip inputs and prediction targets](docs/targets_and_inputs.md) (pending Isaac and Ruby's approval).

@@ -1,6 +1,6 @@
 # Demo test cases
 
-Eight trips for the demo notebooks, covering airports, Manhattan, rush hour and short and long trips. Each one is a pickup zone, a drop-off zone and a pickup time inside the test week (May 25 to 31, 2022). The notebook `notebooks/demo_v1.ipynb` uses cases 1, 2, 5, 7 and 8.
+Eight trips for the demo notebooks, covering airports, Manhattan, rush hour and short and long trips. Each one is a pickup zone, a drop-off zone and a pickup time inside the test week (May 25 to 31, 2022). The notebook `notebooks/demo_v1.ipynb` uses cases 1, 2, 5, 7 and 8; `notebooks/demo_v2.ipynb` uses all eight.
 
 The reference columns are real May 2022 trips on the same route (all hours): the median fare and duration. For JFK to Manhattan the reference is the flat fare (rate code 2), because the fare models are trained on standard-rate trips only. Distance is the straight line between the two zone centroids.
 

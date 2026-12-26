@@ -9,6 +9,7 @@ services:
       - "${JUPYTER_PORT:-8888}:8888"
     volumes:
       - ./notebooks:/app/notebooks
+      - ./app:/app/app:ro
       - ./src:/app/src
       - ./data:/app/data
       - ./tests:/app/tests
@@ -34,6 +35,7 @@ services:
       - train
     volumes:
       - ./notebooks:/app/notebooks
+      - ./app:/app/app:ro
       - ./src:/app/src
       - ./data:/app/data
       - ./tests:/app/tests

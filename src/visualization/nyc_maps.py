@@ -30,6 +30,18 @@ BOROUGH_COLORS = {
     "Staten Island": "#94A3B8",
     "EWR": "#B91C1C",
 }
+# Same colors as the route map of the web demo (app/map), so both demos look alike.
+PICKUP_GOLD = "#f2ba12"
+DROPOFF_TEAL = "#128978"
+INK = "#132d2a"
+MODEL_BLUE = "#2a78d6"
+REFERENCE_ORANGE = "#eb6834"
+RAW_TRIPS_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-05.parquet"
+RAW_TRIPS = ROOT / "data/raw/yellow_tripdata_2022-05.parquet"
+RAW_COLUMNS = [
+    "tpep_pickup_datetime", "tpep_dropoff_datetime", "PULocationID", "DOLocationID",
+    "RatecodeID", "fare_amount", "total_amount",
+]
 KEY_LANDMARKS = [
     (132, "JFK\n(132)", (18000, -14000)),
     (138, "LGA\n(138)", (18000, 14000)),
@@ -423,3 +435,84 @@ def plot_hourly_fare_duration(trips: pd.DataFrame):
     fig.suptitle("Hourly Fare and Duration Patterns: Weekday vs. Weekend", fontsize=13.5, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0.06, 1, 0.93])
     return fig, axes
+
+
+def load_raw_trips(path: str | Path = RAW_TRIPS) -> pd.DataFrame:
+    """Read the May 2022 columns the zone charts need, downloading the TLC file if it is missing."""
+    path = Path(path)
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urlopen(RAW_TRIPS_URL, timeout=120) as response:
+            content = response.read()
+        tmp = path.with_suffix(".parquet.part")
+        tmp.write_bytes(content)
+        tmp.replace(path)
+    return pd.read_parquet(path, columns=RAW_COLUMNS)
+
+
+def plot_trip_map(zones_gdf: gpd.GeoDataFrame, trips: pd.DataFrame, titles=None, ncols: int = 4):
+    """One map per trip: pickup zone (A), drop-off zone (B) and the straight line between their centroids.
+
+    ``trips`` has the columns ``origin_id`` and ``destination_id``. Each panel zooms to its trip, so short
+    and long trips are both readable.
+    """
+    zones = zones_gdf.set_index("locationid")
+    titles = list(titles) if titles is not None else [f"Trip {i}" for i in trips.index]
+    ncols = min(ncols, len(trips))
+    nrows = int(np.ceil(len(trips) / ncols))
+    size = 4.0 if ncols > 1 else 6.0
+    fig, axes = plt.subplots(nrows, ncols, figsize=(size * ncols, size * nrows), dpi=110, squeeze=False)
+    fig.patch.set_facecolor("white")
+
+    for ax, (_, trip), title in zip(axes.flat, trips.iterrows(), titles):
+        a, b = int(trip.origin_id), int(trip.destination_id)
+        zones.plot(ax=ax, color="#f3f5f4", edgecolor="#c3cecb", linewidth=0.4)
+        zones.loc[[b]].plot(ax=ax, color=DROPOFF_TEAL, alpha=0.45, edgecolor=DROPOFF_TEAL, linewidth=1.2)
+        zones.loc[[a]].plot(ax=ax, color=PICKUP_GOLD, alpha=0.55, edgecolor="#00665e", linewidth=1.2)
+        start, end = zones.geometry.loc[a].centroid, zones.geometry.loc[b].centroid
+        ax.plot([start.x, end.x], [start.y, end.y], color=INK, linewidth=1.6, linestyle="--", zorder=3)
+        for point, letter, face, ink, shift in ((start, "A", PICKUP_GOLD, INK, -9), (end, "B", INK, "white", 9)):
+            # offset the two markers so that both stay visible on very short trips
+            ax.annotate(letter, (point.x, point.y), xytext=(shift, 0), textcoords="offset points", ha="center",
+                        va="center", color=ink, fontsize=9, fontweight="bold", zorder=4,
+                        bbox={"boxstyle": "circle,pad=0.25", "facecolor": face, "edgecolor": "white", "lw": 1.5})
+
+        minx, miny, maxx, maxy = zones.loc[[a, b]].total_bounds
+        half = max(maxx - minx, maxy - miny, 16000) * 0.65  # EPSG:2263 is in feet
+        cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
+        ax.set_xlim(cx - half, cx + half)
+        ax.set_ylim(cy - half, cy + half)
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        ax.set_title(title, fontsize=10, color=INK)
+
+    for ax in axes.flat[len(trips):]:
+        ax.set_axis_off()
+    handles = [plt.Rectangle((0, 0), 1, 1, color=PICKUP_GOLD), plt.Rectangle((0, 0), 1, 1, color=DROPOFF_TEAL)]
+    fig.legend(handles, ["A: pickup zone", "B: drop-off zone"], loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=[0, 0.45 / (size * nrows), 1, 1])
+    return fig, axes
+
+
+def plot_model_vs_reference(comparison: pd.DataFrame, column: str, ref_column: str, ylabel: str, title: str):
+    """Grouped bars of an estimate and its reference for each trip of ``comparison``."""
+    x = np.arange(len(comparison))
+    width = 0.38
+    fig, ax = plt.subplots(figsize=(11, 4.2), dpi=120)
+    fig.patch.set_facecolor("white")
+    for offset, col, color, label in (
+        (-width / 2, column, MODEL_BLUE, "Estimate"),
+        (width / 2, ref_column, REFERENCE_ORANGE, "Reference (real trips)"),
+    ):
+        bars = ax.bar(x + offset, comparison[col], width, color=color, label=label, edgecolor="white", linewidth=1)
+        ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=8, color="#374151")
+    ax.set_xticks(x, [f"Case {i}" for i in comparison.index])
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, loc="left", fontsize=12, color=INK)
+    ax.grid(axis="y", alpha=0.25)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, ncol=2)
+    ax.margins(y=0.15)
+    fig.tight_layout()
+    return fig, ax

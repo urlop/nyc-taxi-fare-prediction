@@ -23,6 +23,9 @@ ROUTE_REFERENCE = Path("app/route_reference.parquet")  # built by ``python -m sr
 TARGETS = ["fare_amount", "duration_min"]
 DEFAULT_MODEL = "tree_tuned"
 UNKNOWN_ZONES = [264, 265]
+FINAL_MODEL = "lightgbm"  # chosen in docs/model_comparison.md
+JFK_ZONE = 132
+FLAT_FARE = 52.0  # JFK <-> Manhattan, May 2022 (FR-09)
 
 # name: (description, model file pattern of each target, file with the test metrics of the model)
 MODELS = {
@@ -84,6 +87,13 @@ class DemoEstimator:
         if len(match) != 1:
             raise ValueError(f"{zone!r} matches {len(match)} zones; check the name in data/raw/taxi_zone_lookup.csv or use the zone ID")
         return int(match[0])
+
+    def flat_fare(self, origin, destination):
+        """The flat fare ($) of a trip between JFK and Manhattan, in either direction; ``None`` for any other trip."""
+        ids = (self.zone_id(origin), self.zone_id(destination))
+        if JFK_ZONE in ids and any(self.zones.loc[i, "Borough"] == "Manhattan" for i in ids):
+            return FLAT_FARE
+        return None
 
     # inputs and estimates
     def build_inputs(self, trips):

@@ -52,6 +52,7 @@ Both services mount project directories from the host into `/app`:
 
 | Host Path | Container Path | Notes |
 |---|---|---|
+| `./app` | `/app/app` | Read-only. Demo code and the reference table `route_reference.parquet`. |
 | `./notebooks` | `/app/notebooks` | Notebooks persist on host; remember to clear outputs before committing. |
 | `./src` | `/app/src` | Live package source changes without rebuilding. |
 | `./data` | `/app/data` | Raw TLC downloads (`data/raw/`) and generated outputs (`data/processed/`). Never baked into the image or committed to git. |
