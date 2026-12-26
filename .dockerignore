@@ -1,0 +1,37 @@
+# Git & IDE
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local virtual environments
+.venv
+venv
+env
+
+# Python & Jupyter caches
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+.pytest_cache
+.coverage
+htmlcov
+.ipynb_checkpoints
+
+# Secrets
+.env
+.env.*
+
+# Data and trained models (mounted as volumes, never baked into the F2 base image)
+data/raw/*.parquet
+data/raw/*.zip
+data/processed/*
+!data/processed/.gitkeep
+models/
+*.pkl
+*.joblib
