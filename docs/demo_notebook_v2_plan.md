@@ -8,7 +8,7 @@ Branch: `feature/demo-notebook-v2`, created from `feature/route-distance` (commi
 |---|---|
 | **Do** | Final demo notebook with the final model, the map and the comparison with the reference price |
 | **Includes** | The test cases of task CT: the eight in [demo_cases.md](demo_cases.md) |
-| **Excludes** | API and web interface (optional) |
+| **Excludes** | API and web interface (optional). The localhost app `app/demo_v2.py` was requested later and added as an extra |
 | **Done when** | The notebook runs from end to end inside the Docker environment |
 
 Covers FR-26 of [requirements.md](requirements.md). "V2" and "V3" alone are task names (notebook v2, maps); the models are "LightGBM V2" and "LightGBM V3".
@@ -61,7 +61,7 @@ The notebook builds on it and does not replace it.
 - [x] The trip maps and the zone maps are shown.
 - [x] `pytest` passes in the container.
 - [x] The notebook is in Git without outputs.
-- [x] No API or web interface is added.
+- [x] No API is added. The only web interface is the demo v2 app, requested after the first plan.
 
 ## 6. Open points
 

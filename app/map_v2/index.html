@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;font:13px Arial,sans-serif;color:#132d2a}
+#map{height:520px;border-radius:12px;background:#e5eee9}
+.pin{border-radius:50%;border:3px solid #fff;box-shadow:0 2px 7px #0004;font:bold 14px Arial;display:grid;place-items:center;background:#f2ba12}
+.pin.end{background:#132d2a;color:#fff}
+#hint{padding:8px 2px}
+</style></head>
+<body><div id="map"></div><div id="hint"></div>
+<script>
+const send=(type,data={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...data},'*');
+let map,areas,drawn=[],args,shown;
+const style=f=>{
+  const a=f.id==args.origin,b=f.id==args.destination;
+  return {weight:a||b?2.4:.7,color:'#00665e',opacity:a||b?.96:.45,
+          fillColor:a?'#f2ba12':'#128978',fillOpacity:a?.45:b?.35:.03};
+};
+function draw(){
+  if(!areas)return;
+  areas.setStyle(style);
+  drawn.forEach(l=>l.remove());
+  const ends=[args.a,args.b];
+  drawn=ends.map((p,i)=>L.marker(p,{icon:L.divIcon({className:'pin'+(i?' end':''),html:i?'B':'A',iconSize:[30,30]})}).addTo(map));
+  drawn.push(L.polyline(ends,{color:'#132d2a',weight:3,dashArray:'7 7',interactive:false}).addTo(map));
+  const trip=args.origin+'-'+args.destination;
+  if(trip!==shown){map.fitBounds(L.latLngBounds(ends),{padding:[70,70],maxZoom:14});shown=trip;}
+}
+function start(){
+  map=L.map('map',{preferCanvas:true}).setView([40.73,-73.95],11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors &middot; NYC TLC'}).addTo(map);
+  fetch('zones.json').then(r=>r.json()).then(data=>{
+    areas=L.geoJSON(data,{style,onEachFeature:(f,l)=>{
+      l.bindTooltip(f.id+' · '+f.properties.zone,{sticky:true});
+      l.on('click',()=>send('setComponentValue',{dataType:'json',value:{id:Date.now(),zone:+f.id}}));
+    }}).addTo(map);
+    draw();
+  });
+}
+window.addEventListener('message',e=>{
+  if(e.data.type!=='streamlit:render')return;
+  args=e.data.args;
+  document.getElementById('hint').textContent='Click a zone to set '+args.next+'. The dashed line is the straight distance the model uses, not the road route.';
+  if(!map)start(); else draw();
+  send('setFrameHeight',{height:565});
+});
+send('componentReady',{apiVersion:1});
+</script></body></html>

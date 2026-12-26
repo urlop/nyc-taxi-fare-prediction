@@ -74,6 +74,15 @@ docker compose build
 docker compose run --rm jupyter sh -c "python -m src.data.zone_distances && jupyter nbconvert --to notebook --execute notebooks/demo_v2.ipynb --output-dir data/processed/demo_v2 --ExecutePreprocessor.timeout=600"
 ```
 
+To see the same results as a web page, with a clickable map, start demo v2 and open <http://localhost:8503>:
+
+```bash
+docker compose up demo                                   # with Docker
+streamlit run app/demo_v2.py --server.port 8503          # or with the virtual environment
+```
+
+The map tiles and the Leaflet library are loaded from the internet.
+
 The executed copy is written to `data/processed/demo_v2/` (not in Git). The first run needs internet to download the TLC zone shapefile and the May 2022 trips.
 
 ## Data preparation decisions
