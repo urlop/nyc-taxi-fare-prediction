@@ -73,6 +73,8 @@ It needs the zone tables in `data/processed/` (`python -m src.data.zone_distance
 
 ## Models
 
+[Compare train and test scores](docs/model_comparison.md) · [Run the local route demo](docs/local_map.md)
+
 [Train XGBoost and LightGBM and review the May 2022 results](docs/boosting.md).
 
 ## Contributing
