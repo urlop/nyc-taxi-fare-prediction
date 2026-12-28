@@ -1,0 +1,27 @@
+{
+  "feature_order": [
+    "hour",
+    "weekday",
+    "pulocationid",
+    "dolocationid",
+    "pickup_latitude",
+    "pickup_longitude",
+    "dropoff_latitude",
+    "dropoff_longitude",
+    "haversine_km"
+  ],
+  "preprocessing": {
+    "zone_centroids": "../data/processed/zone_centroids.csv",
+    "zone_distances": "../data/processed/zone_distances.csv"
+  },
+  "models": {
+    "fare_amount": {
+      "type": "sklearn",
+      "path": "../models/linear/linear_9_inputs_fare_amount.joblib"
+    },
+    "duration_min": {
+      "type": "sklearn",
+      "path": "../models/linear/linear_9_inputs_duration_min.joblib"
+    }
+  }
+}
