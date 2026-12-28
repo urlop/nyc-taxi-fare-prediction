@@ -86,17 +86,18 @@ def predict(points, when):
     time = pd.Timestamp(when)
     frame = pd.DataFrame([{"origin": a, "destination": b, "when": time}])
     baseline = est.estimate("lightgbm", frame).iloc[0]
-    flat = 132 in (a, b) and any(z["borough"] == "Manhattan" for z in zones)
+    flat_fare = est.flat_fare(a, b)
+    flat = flat_fare is not None
     estimate = None
     if trip["km"] is not None:
         row = pd.DataFrame([[time.hour, time.weekday(), a, b, trip["km"]]], columns=ROUTE_FEATURES)
         for col in ZONES:
             row[col] = pd.Categorical(row[col], categories=range(1, 264))
-        fare = 52 if flat else float(v3("fare_amount").predict(row)[0])
+        fare = flat_fare if flat else float(v3("fare_amount").predict(row)[0])
         estimate = [fare, float(v3("duration_min").predict(row)[0])]
     ref = est.reference(a, b)
     return dict(**trip, flat=flat,
                 direct=float(est.distances.loc[(a, b), "haversine_km"]),
-                v2=[52 if flat else float(baseline.fare), float(baseline.duration)],
+                v2=[flat_fare if flat else float(baseline.fare), float(baseline.duration)],
                 v3=estimate,
                 reference=round(ref["ref_fare"], 2) if ref and pd.notna(ref["ref_fare"]) else None)

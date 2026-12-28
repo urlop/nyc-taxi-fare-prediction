@@ -43,7 +43,7 @@ def test_docker_compose_yaml_services_and_volumes():
         svc = services[name]
         assert svc["build"]["dockerfile"] == "docker/Dockerfile"
         volumes = set(svc["volumes"])
-        for mount in ("./data:/app/data", "./src:/app/src", "./notebooks:/app/notebooks", "./tests:/app/tests"):
+        for mount in ("./app:/app/app:ro", "./data:/app/data", "./src:/app/src", "./notebooks:/app/notebooks", "./tests:/app/tests"):
             assert mount in volumes, f"Service '{name}' missing volume '{mount}'"
         assert "nyc-taxi-net" in svc["networks"]
 

@@ -9,6 +9,7 @@ services:
       - "${JUPYTER_PORT:-8888}:8888"
     volumes:
       - ./notebooks:/app/notebooks
+      - ./app:/app/app:ro
       - ./src:/app/src
       - ./data:/app/data
       - ./tests:/app/tests
@@ -25,6 +26,26 @@ services:
       retries: 3
       start_period: 15s
 
+  demo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: nyc-taxi-base:latest
+    profiles:
+      - demo
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8503}:8501"
+    volumes:
+      - ./app:/app/app:ro
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - nyc-taxi-net
+    command: ["sh", "-c", "python -m src.data.zone_distances && streamlit run app/demo_v2.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true --browser.gatherUsageStats=false"]
+
   train:
     build:
       context: .
@@ -34,6 +55,7 @@ services:
       - train
     volumes:
       - ./notebooks:/app/notebooks
+      - ./app:/app/app:ro
       - ./src:/app/src
       - ./data:/app/data
       - ./tests:/app/tests
