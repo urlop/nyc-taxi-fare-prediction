@@ -1,0 +1,12 @@
+**
+!docker/roads.py
+!app/map_demo.py
+!app/check_airports.py
+!app/check_islands.py
+!app/map/**
+!app/runtime/**
+!src/demo/addresses.py
+!src/demo/map_routes.py
+!src/demo/runtime.py
+!src/features/calendar_ny.py
+!data/raw/taxi_zone_lookup.csv

@@ -1,0 +1,12 @@
+name: nyc-taxi-local
+include:
+  - compose.demo.yml
+services:
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: ["http", "http://app:8501", "--log=stdout", "--log-format=logfmt", "--inspect=false"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in the repository root .env file}
+    depends_on:
+      app:
+        condition: service_healthy

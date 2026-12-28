@@ -5,7 +5,7 @@ from pathlib import Path
 
 import osmium
 
-SOURCE = Path("data/raw/NewYork.osm.pbf")
+SOURCE = Path("/map/NewYork.osm.pbf")
 DB = Path("/cache/addresses.sqlite")
 WORDS = {"st": "street", "ave": "avenue", "av": "avenue", "rd": "road", "blvd": "boulevard",
          "w": "west", "e": "east", "n": "north", "s": "south", "sq": "square"}

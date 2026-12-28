@@ -45,7 +45,8 @@ def make_model(name, params):
 
 def scores(model, rows, target, features=FEATURES):
     pred = model.predict(rows[features])
-    return dict(mae=mean_absolute_error(rows[target], pred),
+    mae = mean_absolute_error(rows[target], pred)
+    return dict(mae=mae, wape=mae / float(rows[target].astype(float).abs().mean()),
                 rmse=root_mean_squared_error(rows[target], pred))
 
 

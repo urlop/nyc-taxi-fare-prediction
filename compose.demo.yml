@@ -1,34 +1,45 @@
 name: nyc-taxi-local
 services:
+  map:
+    build: &demo
+      context: .
+      dockerfile: docker/demo.Dockerfile
+    command: ["python", "docker/roads.py"]
+    volumes:
+      - ./data/raw:/input:ro
+      - map:/map
   app:
-    build:
-      context: docker
-      dockerfile: demo.Dockerfile
+    build: *demo
     ports:
       - "127.0.0.1:8502:8501"
     depends_on:
       - osrm
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5m
     volumes:
-      - ./app:/demo/app:ro
-      - ./src:/demo/src:ro
-      - ./data/raw:/demo/data/raw:ro
-      - ./data/processed:/demo/data/processed:ro
-      - ./models:/demo/models:ro
+      - map:/map:ro
       - search:/cache
     restart: unless-stopped
   prepare:
     image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    depends_on:
+      map:
+        condition: service_completed_successfully
     volumes:
-      - ./data/raw/NewYork.osm.pbf:/input.osm.pbf:ro
+      - map:/map:ro
       - roads:/roads
     command:
       - sh
       - -ec
       - |
         cd /roads
-        if [ ! -f distance-ready ] || ! cmp -s /input.osm.pbf nyc.osm.pbf; then
+        if [ ! -f distance-ready ] || ! cmp -s /map/NewYork.osm.pbf nyc.osm.pbf; then
           rm -f distance-ready
-          cp /input.osm.pbf nyc.osm.pbf
+          cp /map/NewYork.osm.pbf nyc.osm.pbf
           sed "s/weight_name  * = 'routability'/weight_name = 'distance'/" /opt/car.lua > /opt/shortest.lua
           grep -q "^ *weight_name = 'distance'" /opt/shortest.lua
           osrm-extract -t 4 -p /opt/shortest.lua nyc.osm.pbf
@@ -46,5 +57,6 @@ services:
     command: osrm-routed --algorithm mld -t 4 /roads/nyc.osrm
     restart: unless-stopped
 volumes:
+  map:
   roads:
   search:
