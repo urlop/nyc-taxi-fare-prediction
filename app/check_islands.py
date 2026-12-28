@@ -19,17 +19,15 @@ class IslandTests(unittest.TestCase):
                     points.insert(i, island)
                     offer = predict(points, when)
                     self.assertIsNone(offer["geometry"])
-                    self.assertNotIn("v2", offer)
-                    self.assertNotIn("v3", offer)
+                    self.assertNotIn("fare", offer)
+                    self.assertNotIn("minutes", offer)
                     points[i] = offer["zones"][i]["dock"]
                     trip = predict(points, when)
                     self.assertEqual(trip["zones"][i]["id"], dock_zone)
                     self.assertTrue(trip["geometry"]["coordinates"])
                     self.assertGreater(trip["km"], 0)
-                    for model in ("v2", "v3"):
-                        fare, minutes = trip[model]
-                        self.assertGreater(fare, 0)
-                        self.assertGreater(minutes, 0)
+                    self.assertGreater(trip["fare"], 0)
+                    self.assertGreater(trip["minutes"], 0)
                     print(name, "from dock" if i == 0 else "to dock", trip["km"], "km")
 
 

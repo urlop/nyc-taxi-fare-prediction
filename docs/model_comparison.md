@@ -1,6 +1,6 @@
 # Model selection · May 2022
 
-**Use LightGBM V2 for pre-trip estimates.** It had the lowest test MAE and
+**LightGBM V2 is the pre-trip benchmark.** It had the lowest test MAE and
 RMSE for both targets among models using information available at pickup.
 Its average absolute errors were **$1.94 and 3.82 minutes**. Compared with
 the tuned tree, test MAE fell by 2.8% for fare and 3.7% for duration.
@@ -66,6 +66,6 @@ See [boosting training](boosting.md) for V2 and V3 and the [demo setup](local_ma
 for the linear and tree artifacts. Only saved models evaluated on the same
 splits are included. Recheck the choice on a new month before generalizing.
 
-In the [local demo](local_map.md), choose two points and click **Calcular viaje**
-to see LightGBM V2 and V3 together. Airport fare rules and ferry transfers
+In the [local demo](local_map.md), choose two points and click **Estimate trip**
+to see LightGBM V3 with proportional margins based on test WAPE. Airport fare rules and ferry transfers
 are handled separately from the model scores above.

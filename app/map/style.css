@@ -18,3 +18,5 @@
 #terminals button:hover{outline:1px solid #176c60}
 #terminals aside{padding:12px;margin-bottom:12px;background:#eff7f5;border-radius:10px;font-size:13px;line-height:1.45}
 #terminals aside button{display:block;margin-top:8px;background:var(--ink);color:white;text-align:left}
+.estimate span{min-width:82px;text-align:right;color:#176c60;font-size:13px}
+@media(max-width:370px){.estimate{gap:6px}.estimate strong{font-size:18px}}

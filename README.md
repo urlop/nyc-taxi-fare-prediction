@@ -1,6 +1,19 @@
 # NYC Taxi Fare Prediction
 
-Machine learning model that estimates the fare and trip duration of an NYC yellow taxi trip before it starts, to power an app that shows riders the price in advance. Trained on 2022 NYC TLC yellow taxi trips (no weather data).
+Estimate NYC yellow taxi fares and trip duration. The route planner uses LightGBM V3 with 2023–2024 TLC trips and New York holidays.
+
+## Run the V3 route demo
+
+From the repository root with Docker running, start the app and local routing service.
+
+```sh
+docker compose -f compose.demo.yml up -d --build
+```
+
+Open [NYC Taxi](http://127.0.0.1:8502/). The first run prepares the road map and address index.
+The image includes both trained models and the 2023–2024 charts. No local training or trip downloads are required.
+
+[Docker guide](docs/local_map.md) · [Evaluation report](docs/informe_v3_2023_2024.md) · [Informe en español](docs/informe_v3_2023_2024_es.md)
 
 What the product must do (actors, functional and non-functional requirements): see [docs/requirements.md](docs/requirements.md).
 
@@ -55,7 +68,7 @@ Check the setup with:
 pytest
 ```
 
-## Demo
+## Earlier demos
 
 An app that estimates the fare and duration of a trip (pickup zone, drop-off zone, date and time) with any of the saved models and shows what real trips on the same route cost. The trips used as examples are in [docs/demo_cases.md](docs/demo_cases.md).
 

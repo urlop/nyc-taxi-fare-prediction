@@ -5,7 +5,7 @@ from unittest.mock import patch
 import requests
 
 from src.demo.addresses import AIRPORTS, search, terminals
-from src.demo.map_routes import predict
+from src.demo.map_routes import error_rates, predict
 
 TIMES_SQUARE = dict(lat=40.758, lon=-73.98513)
 BROOKLYN = dict(lat=40.67426, lon=-73.97016)
@@ -27,18 +27,21 @@ class AirportTests(unittest.TestCase):
                             self.assertEqual(trip["zones"][i]["id"], zone)
                             self.assertTrue(trip["geometry"]["coordinates"])
                             self.assertGreater(trip["km"], 0)
-                            for version in ("v2", "v3"):
-                                fare, minutes = trip[version]
-                                self.assertGreater(fare, 0)
-                                self.assertGreater(minutes, 0)
-                                if zone == 132 and city == TIMES_SQUARE:
-                                    self.assertEqual(fare, 52)
+                            self.assertGreater(trip["fare"], 0)
+                            self.assertGreater(trip["minutes"], 0)
+                            self.assertAlmostEqual(trip["minutes_margin"] / trip["minutes"], error_rates()["duration_min"])
+                            if zone == 132 and city == TIMES_SQUARE:
+                                self.assertEqual(trip["fare"], 70)
+                                self.assertIsNone(trip["fare_margin"])
+                            else:
+                                self.assertAlmostEqual(trip["fare_margin"] / trip["fare"], error_rates()["fare_amount"])
 
     @patch("src.demo.map_routes.road", side_effect=requests.Timeout)
     def test_offline(self, _):
         trip = predict([BROOKLYN, terminals(1)[0]], WHEN)
-        self.assertTrue(trip["v2"])
-        self.assertIsNone(trip["v3"])
+        self.assertNotIn("fare", trip)
+        self.assertNotIn("minutes", trip)
+        self.assertIn("OSRM", trip["warning"])
         self.assertTrue(trip["zones"][1]["terminals"])
 
 

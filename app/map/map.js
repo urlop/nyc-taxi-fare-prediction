@@ -1,4 +1,15 @@
 const $ = id => document.getElementById(id);
+fetch('holidays.json').then(r=>r.json()).then(calendar=>{
+  const day=$('day');
+  function showHoliday(){
+    const name=calendar[day.value];
+    $('holiday').textContent=!day.value ? 'Select a date.' :
+      !day.validity.valid ? 'The calendar covers 2000–2050.' :
+      name ? 'New York holiday · '+name : 'No holiday in New York.';
+  }
+  day.addEventListener('input',showHoliday);
+  showHoliday();
+}).catch(()=>{$('holiday').textContent='Unable to load the holiday calendar.'});
 const inputs = [$('origin'), $('destination')];
 let points = [
   {lat:40.758, lon:-73.98513, label:'Times Square'},
@@ -13,10 +24,11 @@ map.createPane('trips').style.zIndex=430;
 let areas, route, active=0, markers=[], ids=[], pending, pendingType, timer, ready=false, last;
 const style = f => ({weight:2.4,color:'#00665e',opacity:.96,
   fillColor: +f.id===ids[0]?'#f2ba12':'#128978',fillOpacity:ids.includes(+f.id) ? .24 : .035});
-fetch('zones.json').then(r=>r.json()).then(data=>{
+const zoneData=fetch('zones.json').then(r=>r.json());
+zoneData.then(data=>{
   areas=L.geoJSON(data,{style,onEachFeature:(f,l)=>l.bindTooltip(f.id+' · '+f.properties.zone,{sticky:true})});
   if($('zones').checked) areas.addTo(map);
-}).catch(()=> $('status').textContent='No se pudieron cargar las zonas.');
+}).catch(()=> $('status').textContent='Unable to load taxi zones.');
 $('zones').onchange=()=>{if(areas) $('zones').checked?areas.addTo(map):areas.remove()};
 function send(type,data={}){
   parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...data},'*');
@@ -26,17 +38,11 @@ function request(payload){
   pending=crypto.randomUUID();
   send('setComponentValue',{dataType:'json',value:{id:pending,...payload}});
 }
-function height(){
-  const h=document.querySelector('header').offsetHeight+document.querySelector('main').offsetHeight+2;
-  send('setFrameHeight',{height:h});
-  map.invalidateSize();
-}
-new ResizeObserver(height).observe(document.querySelector('main'));
 function hint(){
-  $('hint').textContent='Clic para marcar '+(active?'B · destino':'A · origen')+' o arrastra un marcador';
+  $('hint').textContent='Click to set '+(active?'B · drop-off':'A · pickup')+' or drag a marker';
 }
 function markPending(){
-  if(!$('result').hidden) $('title').textContent='Estimación anterior';
+  if(!$('result').hidden) $('title').textContent='Previous estimate';
 }
 function reset(){
   markPending();
@@ -73,12 +79,13 @@ function preview(){
   if(points.some(Boolean)) request({type:'preview',points});
 }
 function calculate(){
+  if(!$('day').reportValidity())return;
   clearTimeout(timer);
   $('places').hidden=true;
   if(!points.every(Boolean)||!$('day').value||!$('clock').value){
-    $('status').textContent='Selecciona ambas direcciones, fecha y hora.';return;
+    $('status').textContent='Select both addresses, a date and a time.';return;
   }
-  $('status').textContent='Calculando estimación…';
+  $('status').textContent='Calculating estimate…';
   request({type:'estimate',points,when:$('day').value+'T'+$('clock').value});
 }
 function fit(){
@@ -121,10 +128,10 @@ function renderRoute(trip){
     if(!z)return;
     if(z.dock){
       const offer=document.createElement('aside');
-      offer.textContent=z.name+' requiere ferry. El cálculo solo cubre el taxi '+
-        (i?'hasta':'desde')+' el embarcadero de Manhattan.';
+      offer.textContent=z.name+' requires a ferry. The estimate covers only the taxi ride '+
+        (i?'to':'from')+' the Manhattan ferry terminal.';
       const accept=document.createElement('button');
-      accept.textContent=(i?'Llegar a ':'Salir de ')+z.dock.label;
+      accept.textContent=(i?'Arrive at ':'Leave from ')+z.dock.label;
       accept.onclick=()=>pick(i,z.dock);
       offer.append(accept);
       panel.append(offer);
@@ -132,7 +139,7 @@ function renderRoute(trip){
     }
     if(!z.terminals.length)return;
     const row=document.createElement('div');
-    row.textContent=(i?'Destino':'Origen')+' · '+z.terminals[0].label.split(' ')[0]+' · Terminal';
+    row.textContent=(i?'Drop-off':'Pickup')+' · '+z.terminals[0].label.split(' ')[0]+' · Terminal';
     for(const p of z.terminals){
       const btn=document.createElement('button');
       btn.textContent=p.terminal;
@@ -146,7 +153,7 @@ function renderRoute(trip){
   });
   if(!trip.geometry){
     route=null;
-    if(trip.warning) $('status').textContent=trip.warning+(panel.childElementCount?' Prueba otra terminal.':'');
+    if(trip.warning) $('status').textContent=trip.warning+(panel.childElementCount?' Try another terminal.':'');
     fit();
     return;
   }
@@ -154,21 +161,17 @@ function renderRoute(trip){
   fit();
 }
 function renderEstimate(trip){
-  $('title').textContent='Estimación';
-  $('km').textContent=trip.km===null?'Sin ruta vial':trip.km.toFixed(2)+' km por calles';
-  $('direct').textContent=trip.direct.toFixed(2)+' km entre centroides';
-  for(const v of ['v2','v3']){
-    if(!trip[v]){
-      $(v).querySelector('strong').textContent='—';
-      $(v).querySelector('span').textContent='Sin ruta';
-      continue;
-    }
-    $(v).querySelector('strong').textContent='$'+trip[v][0].toFixed(2);
-    $(v).querySelector('span').textContent=trip[v][1].toFixed(1)+' min';
-  }
+  $('title').textContent='Estimate';
+  $('km').textContent=trip.km.toFixed(2)+' km by road';
+  $('fare').textContent='$'+trip.fare.toFixed(2);
+  $('minutes').textContent=trip.minutes.toFixed(1)+' min';
+  $('fareError').textContent=trip.flat?'Flat fare':trip.fare_margin==null?'':'± $'+trip.fare_margin.toFixed(2);
+  $('timeError').textContent=trip.minutes_margin==null?'':'± '+trip.minutes_margin.toFixed(1)+' min';
+  $('margin').textContent=trip.minutes_margin==null?'Error margin unavailable.':
+    '± reflects historical percentage error. Actual errors with OSRM may vary.';
   $('note').textContent=trip.zones.map(z=>z.name+' ('+z.id+')').join(' → ')+
-    (ids.includes(1)?' · Newark: tarifa estándar orientativa. No incluye la tarifa especial. Pocos viajes de origen.':
-     trip.flat?' · Tarifa fija JFK–Manhattan':trip.reference?' · Mediana histórica $'+trip.reference.toFixed(2):'');
+    (ids.includes(1)?' · Newark · Standard fare estimate only. Special rates excluded.':
+     trip.flat?' · Flat fare JFK–Manhattan':trip.reference?' · Historical median $'+trip.reference.toFixed(2):'');
   $('result').hidden=false;
 }
 window.addEventListener('message',e=>{
@@ -180,11 +183,14 @@ window.addEventListener('message',e=>{
   $('status').textContent=reply.error||'';
   if(reply.trip){
     renderRoute(reply.trip);
-    if(reply.type==='estimate' && !reply.trip.needs_selection) renderEstimate(reply.trip);
+    if(reply.type==='estimate'){
+      if(reply.trip.km==null) $('result').hidden=true;
+      else renderEstimate(reply.trip);
+    }
   }
   if(reply.places){
     const list=$('places');list.replaceChildren();list.hidden=false;
-    if(!reply.places.length){list.hidden=true;$('status').textContent='Sin resultados. Marca el punto en el mapa.'}
+    if(!reply.places.length){list.hidden=true;$('status').textContent='No results. Pick a point on the map.'}
     const i=reply.i;
     for(const p of reply.places){
       const b=document.createElement('button');b.textContent=p.label;
@@ -192,4 +198,4 @@ window.addEventListener('message',e=>{
     }
   }
 });
-send('componentReady',{apiVersion:1});height();
+send('componentReady',{apiVersion:1});
